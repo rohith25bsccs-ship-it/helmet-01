@@ -1,0 +1,69 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build-android.yml"
+      - "Source-Code/**"
+      - "apk/README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android project files
+        if: ${{ !hashFiles('Source-Code/android/gradlew') }}
+        working-directory: Source-Code
+        run: |
+          flutter create --project-name helmet_check --org com.helmetcheck --platforms android /tmp/helmet_check
+          cp -R /tmp/helmet_check/android ./android
+
+      - name: Resolve Flutter dependencies
+        working-directory: Source-Code
+        run: flutter pub get
+
+      - name: Build release APK
+        working-directory: Source-Code
+        run: flutter build apk --release
+
+      - name: Copy APK into project
+        run: cp Source-Code/build/app/outputs/flutter-apk/app-release.apk apk/helmet_check-1.0.0.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: helmet-check-android-apk
+          path: apk/helmet_check-1.0.0.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Commit APK to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apk/helmet_check-1.0.0.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "build: add HelmetCheck Android APK"
+            git push
+          fi
