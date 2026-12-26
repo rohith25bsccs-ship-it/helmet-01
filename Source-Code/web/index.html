@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HelmetCheck - Helmet Safety</title>
+  <style>
+    :root {
+      --ink:#183b3a; --teal:#157a72; --teal-dark:#10655f;
+      --mint:#e7f3ee; --paper:#f7f8f4; --muted:#667876;
+      --line:#dde7e3; --warning:#b66a19; --danger:#b44c45;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:Segoe UI,Arial,sans-serif; }
+    button,input,select { font:inherit; }
+    button { cursor:pointer; }
+    .hidden { display:none !important; }
+    .login-shell { min-height:100vh; display:grid; grid-template-columns:minmax(380px,44%) 1fr; }
+    .login-panel { background:white; display:flex; align-items:center; justify-content:center; padding:48px; }
+    .login-form { width:min(390px,100%); }
+    .brand { display:flex; align-items:center; gap:12px; margin-bottom:48px; }
+    .logo { width:44px;height:44px;border-radius:14px;background:var(--teal);display:grid;place-items:center;color:white;font-size:20px;font-weight:800;box-shadow:0 8px 20px rgba(21,122,114,.18); }
+    .brand-name { font-size:20px;font-weight:800;letter-spacing:-.5px; }
+    .login-form h2 { font-size:32px;margin:0 0 8px;letter-spacing:-1px; }
+    .login-form>p { margin:0 0 28px;color:var(--muted); }
+    .field { margin-bottom:16px; }
+    .field label { display:block;font-size:13px;font-weight:700;margin-bottom:7px; }
+    .field input { width:100%;border:1px solid #ccd8d4;border-radius:11px;padding:13px 14px;outline:none;background:white;color:var(--ink); }
+    .field input:focus { border-color:var(--teal);box-shadow:0 0 0 3px rgba(21,122,114,.1); }
+    .form-row { display:flex;align-items:center;justify-content:space-between;margin:4px 0 20px;font-size:13px; }
+    .check-row { display:flex;align-items:center;gap:8px; }
+    .check-row input { width:auto; }
+    .link-button { border:0;background:none;color:var(--teal);padding:0;font-weight:700; }
+    .login-submit { width:100%;border:0;border-radius:11px;background:var(--teal);color:white;padding:14px;font-weight:800; }
+    .login-submit:hover { background:var(--teal-dark); }
+    .switch-auth { text-align:center;margin-top:22px;color:var(--muted);font-size:14px; }
+    .error { min-height:20px;color:var(--danger);font-size:13px;margin:-6px 0 10px; }
+    .login-art { background:linear-gradient(145deg,#176d66,#183b3a);position:relative;display:flex;align-items:flex-end;padding:64px;color:white;overflow:hidden; }
+    .login-art:before,.login-art:after { content:"";position:absolute;border:1px solid rgba(255,255,255,.12);border-radius:50%; }
+    .login-art:before { width:520px;height:520px;right:-180px;top:-130px; }
+    .login-art:after { width:340px;height:340px;right:-80px;top:-40px; }
+    .art-copy { max-width:520px;position:relative;z-index:1; }
+    .art-copy h2 { font-size:44px;line-height:1.08;margin:0 0 18px;letter-spacing:-2px; }
+    .art-copy p { color:#d4e7e3;font-size:17px;line-height:1.6;margin:0; }
+
+    .app { min-height:100vh;display:flex;flex-direction:column; }
+    .app-header { height:72px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 22px;background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10; }
+    .app-brand { display:flex;align-items:center;gap:10px; }
+    .app-brand .logo { width:36px;height:36px;border-radius:12px;font-size:16px; }
+    .app-brand h1 { margin:0;font-size:20px;letter-spacing:-.5px; }
+    .header-actions { display:flex;align-items:center;gap:8px; }
+    .icon-button { width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);font-weight:800; }
+    main { width:min(760px,100%);margin:0 auto;padding:20px;flex:1; }
+    .card { background:white;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 22px rgba(24,59,58,.05);margin-bottom:16px; }
+    .status { background:linear-gradient(135deg,#f0faf6,#e3f1eb);border:0; }
+    .row { display:flex;align-items:center;justify-content:space-between;gap:16px; }
+    .badge { background:#dceee6;color:var(--teal);border-radius:999px;padding:7px 10px;font-size:12px;font-weight:700;white-space:nowrap; }
+    .badge.warning { background:#fff0dc;color:var(--warning); }
+    .badge.danger { background:#fdebea;color:var(--danger); }
+    h2,h3,p { margin-top:0; }
+    .actions { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px; }
+    .action { min-height:92px;border-radius:16px;background:white;border:1px solid var(--line);color:var(--ink);padding:12px;text-align:left;font-weight:800; }
+    .action:hover { border-color:var(--teal);background:#f7fcfa; }
+    .action small { display:block;margin-top:5px;font-weight:500; }
+    .primary,.secondary { border-radius:11px;padding:12px 16px;font-weight:800; }
+    .primary { border:0;background:var(--teal);color:white; }
+    .primary:hover { background:var(--teal-dark); }
+    .secondary { border:1px solid var(--line);background:var(--mint);color:var(--ink); }
+    .page { display:none; }
+    .page.active { display:block; }
+    nav { height:72px;display:flex;justify-content:center;background:white;border-top:1px solid var(--line);position:sticky;bottom:0;z-index:10; }
+    nav button { width:25%;border:0;background:white;color:var(--muted); }
+    nav button.active { color:var(--teal);font-weight:800; }
+    .check { display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #edf1ef;align-items:flex-start; }
+    .check input { width:auto;margin-top:2px;accent-color:var(--teal); }
+    .card input,.card select,dialog input,dialog select { width:100%;border:1px solid #ccd8d4;border-radius:10px;padding:12px;margin-top:8px;outline:none; }
+    dialog { border:0;border-radius:18px;padding:0;width:min(420px,calc(100% - 32px));box-shadow:0 20px 60px rgba(24,59,58,.25); }
+    dialog .dialog-body { padding:20px; }
+    dialog .dialog-actions { display:flex;justify-content:flex-end;gap:8px;margin-top:16px; }
+    .muted { color:var(--muted); }
+    .event { border-bottom:1px solid #edf1ef;padding:12px 0; }
+    .event:last-child { border-bottom:0; }
+    .event strong { display:block;font-size:14px; }
+    .event span { color:var(--muted);font-size:12px; }
+    #toast { position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:white;padding:12px 18px;border-radius:10px;display:none;z-index:30;text-align:center; }
+    .profile-row { display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #edf1ef; }
+    .profile-row:last-child { border-bottom:0; }
+    .profile-row span:last-child { font-weight:700;text-align:right; }
+    @media(max-width:760px){ .login-shell{grid-template-columns:1fr}.login-art{display:none}.login-panel{min-height:100vh;padding:28px}.brand{margin-bottom:34px}.login-form h2{font-size:28px}.actions{grid-template-columns:1fr}.row{align-items:flex-start} main{padding:14px}.app-header{padding:0 14px} }
+  </style>
+</head>
+<body>
+  <section class="login-shell" id="loginScreen">
+    <div class="login-panel">
+      <form class="login-form" id="loginForm">
+        <div class="brand"><div class="logo">H</div><span class="brand-name">HelmetCheck</span></div>
+        <h2 id="authTitle">Welcome back</h2>
+        <p id="authSubtitle">Sign in to manage your helmet safety.</p>
+        <div class="field hidden" id="nameField"><label for="fullName">Full name</label><input id="fullName" type="text" autocomplete="name" placeholder="Your name"></div>
+        <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com" required></div>
+        <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" minlength="6" required></div>
+        <div class="form-row" id="loginOptions"><label class="check-row"><input id="remember" type="checkbox" checked> Remember me</label><button type="button" class="link-button" onclick="forgotPassword()">Forgot password?</button></div>
+        <div class="error" id="authError"></div>
+        <button class="login-submit" type="submit" id="authSubmit">Sign in</button>
+        <div class="switch-auth"><span id="switchText">New to HelmetCheck?</span> <button type="button" class="link-button" id="switchAuth" onclick="toggleAuth()">Create account</button></div>
+      </form>
+    </div>
+    <aside class="login-art">
+      <div class="art-copy"><h2>Ride protected.<br>Ride informed.</h2><p>Track certification details, log impacts, complete fit checks and replace your helmet when it is no longer safe.</p></div>
+    </aside>
+  </section>
+
+  <div class="app hidden" id="app">
+    <header class="app-header">
+      <div class="app-brand"><div class="logo">H</div><h1>HelmetCheck</h1></div>
+      <div class="header-actions"><button class="icon-button" title="Scan certification label" onclick="openLabel()">Q</button><button class="icon-button" title="Log out" onclick="logout()">↪</button></div>
+    </header>
+    <main>
+      <section class="page active" id="dashboard">
+        <div class="card status">
+          <div class="row">
+            <div><p class="muted" style="margin-bottom:4px">Your helmet</p><h2 id="helmetName" style="margin-bottom:4px">My helmet</h2><p id="ageText" class="muted" style="margin-bottom:0">Purchase date not set</p></div>
+            <span class="badge" id="replaceBadge">Safety check due</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="action" onclick="openLabel()">Scan label<small class="muted" id="certText">No certification saved</small></button>
+          <button class="action" onclick="openImpact()">Log impact<small class="muted" id="impactText">0 impacts recorded</small></button>
+          <button class="action" onclick="openDetails()">Helmet details<small class="muted">Name and purchase date</small></button>
+        </div>
+        <div class="card"><h3>Safety and fit check</h3><p class="muted">Inspect the shell, liner, straps, fasteners and helmet fit before your next ride.</p><button class="primary" onclick="showPage('inspection')">Run a safety check</button></div>
+      </section>
+      <section class="page" id="inspection">
+        <div class="card"><h2>Helmet inspection</h2><p class="muted">Check each item carefully. Replace the helmet if it has failed any critical check.</p><div id="checks"></div><button class="primary" onclick="saveInspection()">Save inspection</button></div>
+      </section>
+      <section class="page" id="history">
+        <div class="card"><h2>Recent activity</h2><div id="events"><p class="muted">No activity yet.</p></div></div>
+      </section>
+      <section class="page" id="profile">
+        <div class="card"><h2>My profile</h2><div class="profile-row"><span>Account</span><span id="profileEmail">-</span></div><div class="profile-row"><span>Helmet name</span><span id="profileHelmet">My helmet</span></div><div class="profile-row"><span>Certification</span><span id="profileCert">Not saved</span></div><div class="profile-row"><span>Impacts logged</span><span id="profileImpacts">0</span></div></div>
+        <button class="secondary" onclick="logout()">Log out</button>
+      </section>
+    </main>
+    <nav>
+      <button class="active" onclick="showPage('dashboard',this)">Home</button>
+      <button onclick="showPage('inspection',this)">Inspect</button>
+      <button onclick="showPage('history',this)">History</button>
+      <button onclick="showPage('profile',this)">Profile</button>
+    </nav>
+  </div>
+  <dialog id="dialog"><div class="dialog-body" id="dialogBody"></div></dialog>
+  <div id="toast"></div>
+  <script>
+    let isSignup=false;
+    let impactCount=0;
+    let events=[];
+    let helmetName='My helmet';
+    let purchaseDate='';
+    let certification='';
+    let email='';
+
+    const items=[
+      'Shell has no cracks, dents or deformation',
+      'Outer finish is intact and not crumbling',
+      'Impact liner is not loose or damaged',
+      'Retention straps are secure and fraying-free',
+      'Buckles and adjusters open and close correctly',
+      'Helmet fits snugly without pressure points'
+    ];
+    document.getElementById('checks').innerHTML=items.map((x,i)=>`<label class="check"><input type="checkbox" id="check${i}"> ${x}</label>`).join('');
+
+    function toggleAuth(){
+      isSignup=!isSignup;
+      document.getElementById('authTitle').textContent=isSignup?'Create an account':'Welcome back';
+      document.getElementById('authSubtitle').textContent=isSignup?'Set up your HelmetCheck rider profile.':'Sign in to manage your helmet safety.';
+      document.getElementById('authSubmit').textContent=isSignup?'Create account':'Sign in';
+      document.getElementById('switchText').textContent=isSignup?'Already have an account?':'New to HelmetCheck?';
+      document.getElementById('switchAuth').textContent=isSignup?'Sign in':'Create account';
+      document.getElementById('nameField').classList.toggle('hidden',!isSignup);
+      document.getElementById('loginOptions').classList.toggle('hidden',isSignup);
+      document.getElementById('password').autocomplete=isSignup?'new-password':'current-password';
+      document.getElementById('authError').textContent='';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit',function(event){
+      event.preventDefault();
+      const emailInput=document.getElementById('email');
+      const password=document.getElementById('password');
+      const name=document.getElementById('fullName').value.trim();
+      const error=document.getElementById('authError');
+      if(isSignup && !name){error.textContent='Please enter your full name.';return;}
+      if(password.value.length<6){error.textContent='Password must be at least 6 characters.';return;}
+      email=emailInput.value.trim();
+      localStorage.setItem('helmetcheck_email',email);
+      if(document.getElementById('remember').checked || isSignup) localStorage.setItem('helmetcheck_session','active');
+      openApp();
+    });
+
+    function forgotPassword(){
+      document.getElementById('authError').textContent='Password reset instructions would be sent to your email.';
+      document.getElementById('authError').style.color='var(--teal)';
+    }
+
+    function openApp(){
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      document.getElementById('profileEmail').textContent=email;
+      refreshProfile();
+    }
+
+    function logout(){
+      localStorage.removeItem('helmetcheck_session');
+      document.getElementById('app').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('password').value='';
+      document.getElementById('authError').textContent='';
+    }
+
+    function showPage(id,button){
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if(button){document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));button.classList.add('active');}
+    }
+    function toast(text){const t=document.getElementById('toast');t.textContent=text;t.style.display='block';setTimeout(()=>t.style.display='none',2600);}
+    function addEvent(title,date='Today'){
+      events.unshift({title,date});
+      document.getElementById('events').innerHTML=events.map(e=>`<div class="event"><strong>${e.title}</strong><span>${e.date}</span></div>`).join('');
+    }
+    function openDialog(html){document.getElementById('dialogBody').innerHTML=html;document.getElementById('dialog').showModal();}
+    function closeDialog(){document.getElementById('dialog').close();}
+
+    function openLabel(){
+      openDialog(`<h3>Check certification label</h3><p class="muted">Enter the label number for your records. HelmetCheck cannot verify authenticity.</p><input id="labelInput" value="${certification}" placeholder="e.g. IS 4151:2015"><div class="dialog-actions"><button type="button" class="secondary" onclick="closeDialog()">Cancel</button><button type="button" class="primary" onclick="saveLabel()">Save label</button></div>`);
+    }
+    function saveLabel(){
+      const value=document.getElementById('labelInput').value.trim();
+      if(!value){toast('Enter a certification number');return;}
+      certification=value;
+      document.getElementById('certText').textContent=value;
+      closeDialog();toast('Certification label saved');addEvent('Certification label saved · '+value);
+      refreshProfile();
+    }
+
+    function openImpact(){
+      openDialog(`<h3>Log a drop or impact</h3><p class="muted">Follow the manufacturer’s guidance after any impact.</p><select id="severity"><option>Minor</option><option>Moderate</option><option>Severe</option></select><div class="dialog-actions"><button type="button" class="secondary" onclick="closeDialog()">Cancel</button><button type="button" class="primary" onclick="saveImpact()">Save impact</button></div>`);
+    }
+    function saveImpact(){
+      impactCount++;
+      const severity=document.getElementById('severity').value;
+      document.getElementById('impactText').textContent=impactCount+(impactCount===1?' impact recorded':' impacts recorded');
+      closeDialog();toast(severity==='Severe'?'Stop riding: severe impacts require replacement':'Follow manufacturer guidance after impact');
+      addEvent(severity+' impact logged');
+      if(severity==='Severe'){setReplaceStatus('Replace immediately','danger');}
+      refreshProfile();
+    }
+
+    function openDetails(){
+      openDialog(`<h3>Helmet details</h3><input id="nameInput" value="${helmetName}" placeholder="Helmet name"><input id="dateInput" type="date" value="${purchaseDate}"><div class="dialog-actions"><button type="button" class="secondary" onclick="closeDialog()">Cancel</button><button type="button" class="primary" onclick="saveDetails()">Save details</button></div>`);
+    }
+    function saveDetails(){
+      const name=document.getElementById('nameInput').value.trim();
+      if(name){helmetName=name;document.getElementById('helmetName').textContent=helmetName;}
+      purchaseDate=document.getElementById('dateInput').value;
+      if(purchaseDate){
+        const purchased=new Date(purchaseDate+'T00:00:00');
+        const years=(Date.now()-purchased.getTime())/31557600000;
+        document.getElementById('ageText').textContent=`Purchased ${purchased.toLocaleDateString()} · ${years.toFixed(1)} years`;
+        setReplaceStatus(years>=5?'Replace soon':'Safety check due',years>=5?'warning':'');
+      }
+      closeDialog();addEvent('Helmet details updated');refreshProfile();
+    }
+
+    function saveInspection(){
+      const count=[0,1,2,3,4,5].filter(i=>document.getElementById('check'+i).checked).length;
+      addEvent(`Safety inspection saved · ${count}/${items.length} checks`);
+      toast(count===items.length?'Helmet passed all checks':'Review the unchecked items');
+      if(count===items.length) setReplaceStatus('Safety check passed','');
+    }
+
+    function setReplaceStatus(text,type){
+      const badge=document.getElementById('replaceBadge');
+      badge.textContent=text;badge.className='badge'+(type?' '+type:'');
+    }
+
+    function refreshProfile(){
+      document.getElementById('profileHelmet').textContent=helmetName;
+      document.getElementById('profileCert').textContent=certification||'Not saved';
+      document.getElementById('profileImpacts').textContent=impactCount;
+    }
+
+    const savedEmail=localStorage.getItem('helmetcheck_email');
+    if(savedEmail) document.getElementById('email').value=savedEmail;
+    if(localStorage.getItem('helmetcheck_session')==='active'){
+      email=savedEmail||'rider@example.com';
+      openApp();
+    }
+  </script>
+</body>
+</html>
